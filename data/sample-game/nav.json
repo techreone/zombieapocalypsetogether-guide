@@ -1,0 +1,10 @@
+[
+  {
+    "label": "Getting Started",
+    "slugs": ["sample-post-1", "sample-post-2"]
+  },
+  {
+    "label": "Reference",
+    "slugs": ["sample-post-3"]
+  }
+]

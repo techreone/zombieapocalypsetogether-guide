@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "sample-tool",
+    "title": "Sample Price Calculator",
+    "blurb": "示例工具：演示计算器页的写法（输入数量/单价/加成 → 精确总额）。复制本目录改写成你游戏的真实工具，然后把 published 改 true。",
+    "kw": "sample price calculator",
+    "published": false
+  }
+]

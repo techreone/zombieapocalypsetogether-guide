@@ -1,0 +1,37 @@
+[
+  {
+    "label": "Getting Started",
+    "slugs": [
+      "first-day-survival-guide",
+      "zombie-types-guide"
+    ]
+  },
+  {
+    "label": "Base Building",
+    "slugs": [
+      "base-building-priority-guide",
+      "blood-moon-defense-guide"
+    ]
+  },
+  {
+    "label": "Combat & Waves",
+    "slugs": [
+      "weapons-ammo-economy-guide"
+    ]
+  },
+  {
+    "label": "Co-op",
+    "slugs": [
+      "co-op-roles-guide",
+      "co-op-errors-guide"
+    ]
+  },
+  {
+    "label": "Reference",
+    "slugs": [
+      "loot-routes-guide",
+      "status-effects-guide",
+      "faq-guide"
+    ]
+  }
+]

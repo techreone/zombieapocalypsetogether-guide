@@ -1,0 +1,41 @@
+{
+  "$comment": "模板结构契约。只允许主题 token、站点配置、广告 key、内容/数据/图片改动；改到这里列出的文件会被 check-template-contract 拦截。",
+  "templateVersion": "2.1.4",
+  "generatedAt": "2026-11-29T22:42:33.766Z",
+  "files": {
+    "app/guides/page.tsx": "117e976a5330a879664d99a2ef62fefc56bc08ebc8cee76bef2359fcb66dfb30",
+    "app/layout.tsx": "4a629d447b51d66aabfb0829b123481199ffce201a0a3fd933822d3abae24bda",
+    "app/not-found.tsx": "b7aff88db33e06b562ed11d7a869b074ea4b2309aef4a4a8f5b7be41a617424a",
+    "app/page.tsx": "b1c97f1816063c38fcfdbaedb72c9d444a9accf18c3f9f83acc89bb7c7691f1a",
+    "components/AdsterraBanner.tsx": "a199197fd202e4fac51c294bbf708c336794862bc3caff88ddffa9135f17573e",
+    "components/AdsterraHeaderAd.tsx": "e568eef1b773d64d55e430264fcab4ee6328e01425c21dca9fa75b10be3aad21",
+    "components/AdsterraNative.tsx": "4012c1d048e38e8dd5f9d389c69be69c5d48cf0c6f941290fd48f9f2a7147dd1",
+    "components/AdsterraSideAd.tsx": "cb781e9e0c3ff54fc486274cb79cefaa68585be0f9f799f06db32b011fc1258c",
+    "components/Badge.tsx": "f09b02348933cb70eaef2bdee91762163dc3c79eb69488b7b697de6d852efb61",
+    "components/Breadcrumb.tsx": "ad02b3e722063feddbbff448327de14c65545da1020984954713de3761aee36d",
+    "components/Card.tsx": "898059c2510534bb3e600503175093a2ee9590d44283d5a7e4c79a4b29bba9d1",
+    "components/CodesBlock.tsx": "86e0199409fa3a097aace5e20139dc2d2f9812b586d42a00df6b9b099fe73c19",
+    "components/DepthBackground.tsx": "9df85509cd3026eac4ba9eb0b9471766a9505462e8c8c4752e9505c9a6caf4ac",
+    "components/LeftSidebar.tsx": "0c39e37683d7f4dd68d64455f98ba1fe0f3b04360e07546995fba8cdb3c9a16d",
+    "components/MainHeader.tsx": "0c8800bb6a5b2095463eed179d1ca132b9f6205c07a89cd178ec3ea0c2265de5",
+    "components/RightSidebar.tsx": "479c382f067913d0b501e0e900d90d2e53a6d54ea38897699b1b8b7b3807b5d9",
+    "components/TopicSubHeader.tsx": "45322fdf56fe8bcb90948691596111c03fd3145893b5b2036f6b4dbeb8defd89",
+    "components/templates/BuildListTemplate.tsx": "35301514536b2f327a9511c5bb9a01af6bd9a3617b8aec7963d60a82b6eb5b6c",
+    "components/templates/DatabaseTemplate.tsx": "49ddb58d5b7e616630e8e3409fff7d1113519bc9e7cf9a909b781b7ec07a0489",
+    "components/templates/TopicHubTemplate.tsx": "1d849429831ef754b697e500b6c8a13f08336f67fbe05b7006a83dc76125a8f8",
+    "lib/calculators.ts": "248700bf9653d515ead18e4702b9f413be92ed5580dde0d4d86ba318d1a7ee83",
+    "lib/data.ts": "926ce577fe46f4a668d9c75486ceb7698a19b707b004df7857f9e69e628125c7",
+    "lib/guides-nav.ts": "dd43646c8e6f762a89d6d0b4c185846c41df3ffca1973103c731631106d652b2",
+    "lib/posts.ts": "1ebb317c7bb0e1c0ef5d22a51164f857c78219490d439da4867db1dd95787e18",
+    "lib/schema.ts": "abc14f232e34d6f8bd00de6331abceb2ccd85552a6220f04a598626cd0a1aec1",
+    "lib/seo.ts": "c32c81f6e8c311ddab40d7ee4557a40fb022ab2a6118feec4b2580b019ebce72",
+    "lib/types.ts": "d5aee50356c8ba586a4a05b365c2df369a38941499376641a372c5f344166f76",
+    "next.config.mjs": "361a6b92a2a5f5ccb5688b18296b14d6ea10b23577694ce053e3417ecbfaeb8d",
+    "postcss.config.js": "251ecddd4672c9cf467547e3dc535de00ad2129df26e7e7ae728fa4e5ac45fc5",
+    "tailwind.config.js": "dbf90249c8e1af906d0bf8523c7a08400204cd4b6b57308045e23b1e742561a3"
+  },
+  "css": {
+    "path": "styles/globals.css",
+    "outsideThemeBlock": "83d9b6b054512e69e1ad8b243585dbb6377b27ff8244b6e4255071b1e39531d8"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "sample-game",
+  "name": "Sample Game",
+  "description": "Sample game guides hub: walkthroughs, boss strategies and item guides. Replace with your game's catalog.",
+  "about": "Placeholder catalog showing how the single-game hub works: catalog.json defines hub metadata and categories, nav.json defines sidebar/index groups, content/sample-game/posts holds the articles.",
+  "categories": [
+    {
+      "slug": "posts",
+      "name": "Guides",
+      "description": "Long-form guides for this game — walkthroughs, bosses, items and mechanics"
+    }
+  ],
+  "icon": "/images/site/icon-256.webp"
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "zombie-apocalypse-together",
+  "name": "Zombie Apocalypse Together",
+  "description": "Co-op survival guides for Zombie Apocalypse Together: first-day looting, base building, Blood Moon defense, zombie behavior, weapons and multiplayer fixes.",
+  "about": "Zombie Apocalypse Together is a third-person co-op zombie survival game from cnsgames, released in Steam Early Access on November 26, 2026. One to four players wake up in a newly generated world with no gear, scavenge towns and underground locations, craft tools and weapons, claim land and build a base, then defend it every seventh night when the Blood Moon brings the horde. This site turns the Steam store page, official patch notes and community announcements into practical checklists for solo players and small co-op groups.",
+  "categories": [
+    {
+      "slug": "getting-started",
+      "name": "Getting Started",
+      "description": "First-day routes, zombie behavior and the systems that keep a new survivor alive."
+    },
+    {
+      "slug": "base-building",
+      "name": "Base Building",
+      "description": "Land claims, material upgrades, traps and Blood Moon base layouts."
+    },
+    {
+      "slug": "combat-waves",
+      "name": "Combat & Waves",
+      "description": "Weapons, ammo economy and night defense planning."
+    },
+    {
+      "slug": "co-op",
+      "name": "Co-op",
+      "description": "Role splits, lobby setup, reconnects and co-op bug workarounds."
+    },
+    {
+      "slug": "reference",
+      "name": "Reference",
+      "description": "Loot routes, status effects and frequently asked questions."
+    }
+  ],
+  "icon": "/images/site/mark-256.webp"
+}

@@ -1,0 +1,48 @@
+{
+  "comment": "favicon 字母纹章线字体库，全部 OFL 许可。styleTags 供建站 agent 按游戏题材挑字体；variable 字体用 wght 指定实例。",
+  "fonts": [
+    {
+      "id": "cinzel",
+      "file": "Cinzel[wght].ttf",
+      "family": "Cinzel",
+      "variable": true,
+      "wght": 800,
+      "styleTags": ["royal", "fantasy", "rpg", "epic", "classical"],
+      "note": "图拉真罗马碑刻风大写，RW/AC 这类庄重纹章的首选"
+    },
+    {
+      "id": "playfair",
+      "file": "PlayfairDisplay[wght].ttf",
+      "family": "Playfair Display",
+      "variable": true,
+      "wght": 800,
+      "styleTags": ["elegant", "premium", "editorial", "mystery", "victorian"],
+      "note": "高对比迪多风衬线，适合悬疑/叙事/经营模拟类"
+    },
+    {
+      "id": "pirata",
+      "file": "PirataOne-Regular.ttf",
+      "family": "Pirata One",
+      "variable": false,
+      "styleTags": ["gothic", "dark", "pirate", "blackletter", "horror"],
+      "note": "blackletter 黑字风，暗黑/海盗/恐怖题材"
+    },
+    {
+      "id": "medieval",
+      "file": "MedievalSharp.ttf",
+      "family": "MedievalSharp",
+      "variable": false,
+      "styleTags": ["medieval", "rustic", "fantasy", "handdrawn"],
+      "note": "中世纪手写风，生存建造/中世纪题材"
+    },
+    {
+      "id": "orbitron",
+      "file": "Orbitron[wght].ttf",
+      "family": "Orbitron",
+      "variable": true,
+      "wght": 800,
+      "styleTags": ["tech", "scifi", "futuristic", "military-tech", "space"],
+      "note": "几何科技风，科幻/太空/军事科技题材"
+    }
+  ]
+}

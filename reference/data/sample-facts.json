@@ -1,0 +1,6 @@
+{
+  "_comment": "格式示例。建站时替换为本游戏解包/官方资料的一手数值（见 docs/reference-data.md），文件名改为 facts.json",
+  "creatures": [{ "name": "Sample Crab", "hp": 100, "worth": 50, "dmg": 5 }],
+  "weapons": [{ "name": "Sample Rod", "cost": 10, "ladder": [5, 8, 12], "upgrades": [0, 10, 25] }],
+  "notes": ["worth: 0 = 任务物品，卖不出价值"]
+}

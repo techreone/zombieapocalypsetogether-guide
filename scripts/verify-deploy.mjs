@@ -1,19 +1,16 @@
 #!/usr/bin/env node
-// 部署后核验 —— 不只信 wrangler 退出码，回读「线上到底是什么」
+// 部署核验：不看 Actions 绿灯，只看线上真实状态。
 //
-// 2026-11-20 起部署走本地 build + wrangler 直传，GitHub Actions 已停用。
-// 本脚本保留为 CF API 核验工具；直传时 canonical deployment 的 commit 元数据可能为空，
-// 此时以「deployment status=success + 线上内容标记」为准（见 cf-deploy/LOCAL-DEPLOY.md）。
-//
-// 查四件事：
-//   1. CF Pages 最新 deployment 是否成功（有 commit 时再比对 EXPECT_COMMIT）
-//   2. 该 deployment 的 stage 是不是 success
-//   3. 首页 HTTP 200（域名/路由活着）
-//   4. ADS_LIVE=true 时，线上 HTML 里确实有 Adsterra 脚本（广告没被静默吞掉）
+// 检查项：
+//   1. 线上 /deploy-commit.txt 的前 7 位 == 本次 push 的 commit（CI 传 EXPECT_COMMIT）
+//   2. 首页 HTTP 200
+//   3. Workers 脚本存在（有 token 时）
+//   4. ADS_LIVE=true 时首页 HTML 里确实有 Adsterra 脚本
 //
 // 用法：
-//   node scripts/verify-deploy.mjs --project=xxx --url=https://x.wiki
-// 退出码 1 = 核验失败（阻止「假成功」）
+//   node scripts/verify-deploy.mjs
+//   node scripts/verify-deploy.mjs --url=https://x.wiki
+// 退出码 1 = 核验失败，CI 会红，阻止“假上线”。
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,7 +23,12 @@ const arg = (n) => {
 }
 
 const wf = read(path.join(ROOT, '.github', 'workflows', 'deploy.yml'))
-const project = arg('project') || (wf.match(/--project-name[= ]([A-Za-z0-9_.-]+)/) || [])[1] || ''
+const wranglerRaw = read(path.join(ROOT, 'wrangler.jsonc')).replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
+let workerName = ''
+try {
+  workerName = JSON.parse(wranglerRaw).name || ''
+} catch {}
+const workerProject = arg('project') || workerName || (wf.match(/--project-name[= ]([A-Za-z0-9_.-]+)/) || [])[1] || ''
 const cfg = read(path.join(ROOT, 'lib', 'site-config.ts'))
 const siteUrl = (arg('url') || (cfg.match(/SITE_URL\s*=\s*['"`]([^'"`]+)['"`]/) || [])[1] || '').replace(/\/+$/, '')
 const expectCommit = (process.env.EXPECT_COMMIT || process.env.GITHUB_SHA || '').slice(0, 7)
@@ -37,69 +39,90 @@ const fail = []
 const ok = []
 const warn = []
 
-if (!project) fail.push('拿不到 CF Pages 项目名（用 --project=xxx 或 deploy.yml 的 --project-name）')
-if (!siteUrl) fail.push('拿不到 SITE_URL（lib/site-config.ts）')
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// ── 1/2) CF API 回读 canonical deployment ────────────────────────
-if (project && token && account) {
-  try {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    const j = await r.json()
-    if (!j.success) {
-      fail.push(`CF API 读取项目 ${project} 失败：${JSON.stringify(j.errors)}`)
-    } else {
-      const cd = j.result.canonical_deployment
-      const sha = (cd?.deployment_trigger?.metadata?.commit_hash || '').slice(0, 7)
-      const stage = cd?.latest_stage?.status
-      if (!cd) fail.push(`项目 ${project} 没有任何线上部署`)
-      else if (expectCommit && sha !== expectCommit) {
-        fail.push(`线上还是 ${sha}（${cd.created_on?.slice(0, 16)}），这次要上的是 ${expectCommit} —— 本次部署没生效`)
-      } else ok.push(`线上 commit = ${sha}${stage ? `（stage ${stage}）` : ''}`)
-      if (stage && stage !== 'success') fail.push(`最新部署 stage = ${stage}（不是 success）`)
-      const custom = (j.result.domains || []).filter((d) => !d.endsWith('.pages.dev'))
-      if (siteUrl && custom.length && !custom.some((d) => siteUrl.includes(d))) {
-        warn.push(`自定义域 ${custom.join(', ')} 与 SITE_URL ${siteUrl} 不一致`)
-      }
+// 自定义域刚创建时 DNS 可能还没生效，给 8 次、每次 10 秒的窗口。
+async function fetchText(url, attempts = 8) {
+  let lastErr
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30000) })
+      return { status: r.status, text: await r.text() }
+    } catch (e) {
+      lastErr = e
+      if (i < attempts) await sleep(10000)
     }
-  } catch (e) {
-    fail.push(`CF API 请求异常：${String(e).slice(0, 120)}`)
   }
-} else if (!token || !account) {
-  warn.push('没有 CLOUDFLARE_API_TOKEN/ACCOUNT_ID，跳过「线上 commit 是否等于本次」的核对')
+  throw lastErr
 }
 
-// ── 3) 首页可达 ─────────────────────────────────────────────────
+if (!workerProject) fail.push('找不到部署项目名（wrangler.jsonc 的 name 或 deploy.yml 的 --project-name）')
+if (!siteUrl) fail.push('找不到 SITE_URL（lib/site-config.ts）')
+
+// 1) 线上 commit 标记
+if (siteUrl) {
+  try {
+    const r = await fetchText(`${siteUrl}/deploy-commit.txt?verify=${Date.now()}`)
+    const text = r.text.trim()
+    const online = (text.match(/[0-9a-f]{7,40}/i) || [''])[0].slice(0, 7)
+    if (r.status !== 200) fail.push(`/deploy-commit.txt 返回 HTTP ${r.status}`)
+    else if (!online) fail.push(`/deploy-commit.txt 内容不是 commit：${text.slice(0, 80)}`)
+    else if (expectCommit && online !== expectCommit) {
+      fail.push(`线上 commit = ${online}，本次要上线 ${expectCommit} —— 部署没有生效或是旧版本`)
+    } else ok.push(`线上 commit = ${online}${expectCommit ? '（与本次一致）' : ''}`)
+  } catch (e) {
+    fail.push(`读取 /deploy-commit.txt 失败：${String(e).slice(0, 120)}`)
+  }
+}
+
+// 2) 首页可访问
 let html = ''
 if (siteUrl) {
   try {
-    const r = await fetch(`${siteUrl}/?verify=${Date.now()}`, { redirect: 'follow', signal: AbortSignal.timeout(30000) })
-    html = await r.text()
-    if (r.status === 200) ok.push(`首页 ${siteUrl} → 200（${html.length} 字节）`)
-    else fail.push(`首页 ${siteUrl} → HTTP ${r.status}`)
+    const r = await fetchText(`${siteUrl}/?verify=${Date.now()}`)
+    html = r.text
+    if (r.status === 200) ok.push(`首页 ${siteUrl} 返回 200（${html.length} 字节）`)
+    else fail.push(`首页 ${siteUrl} 返回 HTTP ${r.status}`)
   } catch (e) {
-    fail.push(`首页 ${siteUrl} 拉取失败：${String(e).slice(0, 120)}`)
+    fail.push(`首页 ${siteUrl} 读取失败：${String(e).slice(0, 120)}`)
   }
 }
 
-// ── 4) 广告是否真的在线上 ───────────────────────────────────────
+// 3) Workers 脚本存在
+if (workerProject && token && account) {
+  try {
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${encodeURIComponent(workerProject)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    if (r.status >= 200 && r.status < 300) ok.push(`Workers 脚本 ${workerProject} 存在`)
+    else fail.push(`Workers 脚本 ${workerProject} 查询失败：HTTP ${r.status}`)
+  } catch (e) {
+    warn.push(`Workers API 查询异常：${String(e).slice(0, 120)}`)
+  }
+} else if (!token || !account) {
+  warn.push('没有 CLOUDFLARE_API_TOKEN/ACCOUNT_ID，跳过 Workers 脚本核验')
+}
+
+// 4) 广告实装
 const ads = read(path.join(ROOT, 'lib', 'ads.ts'))
 const adsLive = /export const ADS_LIVE\s*=\s*true/.test(ads)
 if (adsLive && html) {
   const markers = ['abscloud.org', 'bauval.org', 'highrevenueformat.com', 'profitableratecpmnetwork.com'].filter((m) => html.includes(m))
-  if (markers.length) ok.push(`广告脚本在线上（${markers.join(', ')}）`)
-  else fail.push('ADS_LIVE=true 但线上 HTML 里没有任何 Adsterra 脚本 —— 页面是旧的，或者广告 key 没配置')
+  if (markers.length) ok.push(`广告脚本已上线（${markers.join(', ')}）`)
+  else fail.push('ADS_LIVE=true 但首页 HTML 里没有任何 Adsterra 脚本')
 } else if (adsLive) {
-  warn.push('ADS_LIVE=true，但首页没取到 HTML，无法核对广告')
+  warn.push('ADS_LIVE=true，但首页没有取到 HTML，无法核对广告')
+} else {
+  ok.push('ADS_LIVE=false，跳过广告脚本核验')
 }
 
-for (const o of ok) console.log(`✅ ${o}`)
+for (const o of ok) console.log(`✓ ${o}`)
 for (const w of warn) console.log(`⚠️  ${w}`)
 if (fail.length) {
-  console.error(`\n❌ 部署核验失败（${fail.length} 项）——别当它上线了：\n`)
-  for (const f of fail) console.error(`   • ${f}`)
-  console.error('\n排查顺序见 gamewiki-launch/LAUNCH-GATE.md「部署链」一节\n')
+  console.error(`\n✗ 部署核验失败（${fail.length} 项）：\n`)
+  for (const f of fail) console.error(`   ✗ ${f}`)
+  console.error('\n排查顺序见 gamewiki-launch/LAUNCH-GATE.md\n')
   process.exit(1)
 }
-console.log('\n✅ 部署核验通过：线上就是这次提交的构建')
+console.log('\n✓ 部署核验通过：线上就是这次提交的构建')

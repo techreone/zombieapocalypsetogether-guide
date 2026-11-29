@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "zombieapocalypsetogether-guide-www",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "routes": [
+    {
+      "pattern": "www.zombieapocalypsetogether-guide.wiki",
+      "custom_domain": true
+    }
+  ]
+}

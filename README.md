@@ -23,6 +23,6 @@ npm run lint       # content + template contract checks
 
 ## Deployment
 
-Pushes to `main` run `.github/workflows/deploy.yml`, which lints, builds, deploys `out/` to the Cloudflare Pages project `zombieapocalypsetogether-guide`, and verifies the live commit.
+Pushes to `main` run `.github/workflows/deploy.yml`, which lints, builds, deploys `out/` as a Cloudflare Worker with static assets (`wrangler.jsonc`), deploys the `www` redirect Worker, and verifies the live commit.
 
 Required repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.

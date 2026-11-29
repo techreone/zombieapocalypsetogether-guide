@@ -1,10 +1,7 @@
-name: Deploy to Cloudflare Pages
+name: Deploy to Cloudflare Workers
 
-# 这条流水线是「唯一上线通道」：本地不能部署（避免线上来源不明）。
-# 三道闸门，任意一道红都不算上线：
-#   1. 配置自检  scripts/check-deploy-config.mjs —— 占位项目名 / 缺 secret / SITE_URL / 广告总闸
-#   2. wrangler pages deploy
-#   3. 部署核验  scripts/verify-deploy.mjs —— 线上 commit 是否等于这次 commit、首页 200、广告是否在
+# Single deploy path: push to main -> lint -> build -> wrangler deploy.
+# wrangler.jsonc owns the custom domain; www is a separate redirect Worker.
 on:
   push:
     branches: [main]
@@ -24,15 +21,14 @@ jobs:
           node-version: 22
           cache: npm
 
-      # 闸门 1：在建站首推那一刻就把「占位项目名 / 没配 secret」吼出来
-      - name: 部署配置自检
+      - name: Pre-deploy config check
         run: node scripts/check-deploy-config.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - run: npm ci
-      - name: 内容门禁（内链/标题/图片）
+      - name: Content gate (links / titles / images)
         run: |
           python -m pip install --quiet pyyaml
           python scripts/lint-guides.py --fast
@@ -40,14 +36,23 @@ jobs:
         env:
           SKIP_INDEXNOW: "1"
 
+      - name: Stamp deployed commit
+        run: echo "${{ github.sha }}" > out/deploy-commit.txt
+
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy out --project-name=zombieapocalypsetogether-guide --branch=main --commit-dirty=true
+          wranglerVersion: "4"
+          command: deploy
 
-      # 闸门 3：不信绿灯，回读线上真实状态（commit / stage / 200 / 广告）
-      - name: 部署后核验
+      - name: Deploy www redirect
+        run: npx --yes wrangler@4 deploy --config workers/www-redirect/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify live deployment
         if: always()
         run: node scripts/verify-deploy.mjs
         env:

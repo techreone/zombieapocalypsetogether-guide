@@ -1,13 +1,11 @@
 #!/usr/bin/env node
-// 部署配置硬门禁 —— 在本地构建/直传之前就拦住「静默失败」
+// 上线前硬闸门：在交站前的最后一刻拦住“占位项目 / 缺 secret / 域名写错 / 广告带占位”。
 //
-// 背景（2026-10 roco-kingdoms.wiki 事故）：
-//   部署项目名还是占位值，构建/上传失败却没人核验，
-//   线上一直停在旧构建，广告开了两天没上一分钱。
+// 两种部署方式都支持：
+//   - Cloudflare Pages：deploy.yml 里出现 `pages deploy --project-name=...`
+//   - Cloudflare Workers Static Assets：deploy.yml 里出现 `wrangler deploy`，读 wrangler.jsonc 的 name
 //
-// 2026-11-20 起部署改为本地 `npm run build` + `wrangler` 直传，不再走 GitHub Actions。
-// 本脚本在 build 前后手动跑：把「上线后才发现」变成「直传前就告诉你怎么改」。
-// 用法：node scripts/check-deploy-config.mjs
+// 用法：node scripts/check-deploy-config.mjs（CI 自动跑，本地也可跑）
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,65 +16,106 @@ const errors = []
 const warns = []
 const oks = []
 
-// ── 1) 部署项目名：占位 / 缺失 ──────────────────────────────────
-// 项目名仍可从历史 deploy.yml 读取；本地直传时也可以直接用 --project-name 指定。
+// 闸门 1) deploy.yml：占位项目 / 缺失入口 / 部署方式
 const wfPath = path.join(ROOT, '.github', 'workflows', 'deploy.yml')
 const wf = read(wfPath)
-let deployProject = process.env.PAGES_PROJECT || ''
+let wranglerName = ''
 if (!wf) {
-  warns.push('没有 `.github/workflows/deploy.yml`（本地直传不需要）—— 请确认 wrangler 的 --project-name 与 CF 项目一致')
+  errors.push('.github/workflows/deploy.yml 不存在 —— 仓库没有自动部署')
 } else {
   const placeholder = wf.match(/PLACEHOLDER_[A-Z_]+/g)
   if (placeholder) {
-    errors.push(
-      `deploy.yml 里还有占位项目名 ${[...new Set(placeholder)].join(', ')} —— 直传会失败或传到错误项目。` +
-        `\n     修复：把 --project-name= 换成 CF Pages 项目名（一般等于仓库名），例如 --project-name=my-site-wiki`
-    )
+    errors.push(`deploy.yml 里还有占位项目 ${[...new Set(placeholder)].join(', ')} —— Actions 每次都会失败`)
   }
-  const proj = wf.match(/--project-name[= ]([A-Za-z0-9_.-]+)/)
-  if (!proj && !placeholder) warns.push('deploy.yml 里找不到 --project-name=，本地直传时请显式指定')
-  else if (proj && !placeholder) { deployProject = proj[1]; oks.push(`部署项目名 = ${proj[1]}`) }
+  const isWorkers = /wrangler-action|wrangler deploy/.test(wf)
+  if (isWorkers) {
+    const cfgPath = path.join(ROOT, 'wrangler.jsonc')
+    const raw = read(cfgPath)
+    if (!raw) {
+      errors.push('deploy.yml 用 wrangler deploy，但根目录没有 wrangler.jsonc')
+    } else {
+      const jsonc = raw.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
+      try {
+        const cfg = JSON.parse(jsonc)
+        wranglerName = cfg.name || ''
+        if (!wranglerName || /PLACEHOLDER|gamewiki-base/i.test(wranglerName)) {
+          errors.push(`wrangler.jsonc 的 name 无效：${wranglerName || '(空)'}`)
+        } else oks.push(`Workers 项目名 = ${wranglerName}`)
+        if (cfg.assets?.directory !== './out') errors.push(`wrangler.jsonc assets.directory 应为 ./out，现为 ${cfg.assets?.directory}`)
+        if (!Array.isArray(cfg.routes) || !cfg.routes.length) errors.push('wrangler.jsonc 没有 routes，custom_domain 不会自动绑定')
+      } catch (e) {
+        errors.push(`wrangler.jsonc 解析失败：${String(e).slice(0, 120)}`)
+      }
+    }
+    oks.push('部署方式 = Workers Static Assets')
+  } else if (/pages deploy/.test(wf)) {
+    const proj = wf.match(/--project-name[= ]([A-Za-z0-9_.-]+)/)
+    if (!proj && !placeholder) errors.push('deploy.yml 找不到 --project-name=，无法确定部署到哪个 Pages 项目')
+    else if (proj && !placeholder) oks.push(`Pages 项目名 = ${proj[1]}`)
+    oks.push('部署方式 = Cloudflare Pages')
+  } else {
+    errors.push('deploy.yml 既没有 `wrangler deploy` 也没有 `pages deploy`')
+  }
 }
-if (deployProject) oks.push(`本地直传目标项目 = ${deployProject}`)
 
-// ── 2) 凭据：本地直传需要环境变量；这里只提示，不读取用户 shell ──
-if (process.env.CI === 'true') {
+// 闸门 2) secrets：CI 里缺 token 会直接失败
+if (process.env.GITHUB_ACTIONS === 'true' || process.env.CI === 'true') {
   const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'].filter((k) => !process.env[k])
-  if (missing.length) errors.push(`CI 环境缺变量：${missing.join(', ')}`)
-  else oks.push('CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 已配置')
-} else if (!process.env.CLOUDFLARE_API_TOKEN) {
-  warns.push('当前 shell 未设置 CLOUDFLARE_API_TOKEN —— 直传前按 cf-deploy/LOCAL-DEPLOY.md 设置')
+  if (missing.length) {
+    const repo = process.env.GITHUB_REPOSITORY || '<owner>/<repo>'
+    errors.push(
+      `仓库缺 secret：${missing.join(', ')}，wrangler 会报 "CLOUDFLARE_API_TOKEN environment variable" 失败。` +
+        `\n     修复：gh secret set CLOUDFLARE_API_TOKEN --repo ${repo} --body <token>` +
+        `\n           gh secret set CLOUDFLARE_ACCOUNT_ID --repo ${repo} --body dbc6f3351a5afdbd23572ba22d2b5b92`
+    )
+  } else oks.push('CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 已注入')
 }
 
-// ── 3) 站点身份：SITE_URL 不能是占位/示例域名 ────────────────────
+// 闸门 3) 站点身份：SITE_URL 不能是占位/示例
 const cfg = read(path.join(ROOT, 'lib', 'site-config.ts'))
+let siteUrl = ''
 if (!cfg) {
-  warns.push('lib/site-config.ts 不存在（非 gamewiki-base 站点可忽略）')
+  warns.push('lib/site-config.ts 不存在，跳过站点身份检查')
 } else {
   const m = cfg.match(/SITE_URL\s*=\s*['"`]([^'"`]+)['"`]/)
-  if (!m) errors.push('lib/site-config.ts 里没有 SITE_URL，部署后核验与 sitemap 都会错')
-  else if (/PLACEHOLDER|example\.com/i.test(m[1])) errors.push(`SITE_URL 还是占位值 ${m[1]}`)
-  else oks.push(`SITE_URL = ${m[1]}`)
+  siteUrl = m ? m[1] : ''
+  if (!siteUrl) errors.push('lib/site-config.ts 没有 SITE_URL，sitemap 和 canonical 会全错')
+  else if (/PLACEHOLDER|example\.com/i.test(siteUrl)) errors.push(`SITE_URL 还是占位值 ${siteUrl}`)
+  else oks.push(`SITE_URL = ${siteUrl}`)
 }
 
-// ── 4) 广告：开了总闸却还是占位 key = 白开 ───────────────────────
+// 闸门 4) wrangler routes 必须覆盖自己的域名
+if (wranglerName && siteUrl) {
+  const raw = read(path.join(ROOT, 'wrangler.jsonc')).replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
+  try {
+    const cfgJson = JSON.parse(raw)
+    const host = new URL(siteUrl).hostname
+    const routes = Array.isArray(cfgJson.routes) ? cfgJson.routes : []
+    if (!routes.some((r) => (r.pattern || '').replace(/\/\*$/, '') === host)) {
+      errors.push(`wrangler.jsonc routes 没有覆盖 ${host}`)
+    } else oks.push(`Workers route 覆盖 ${host}`)
+  } catch {}
+}
+
+// 闸门 5) 广告：ADS_LIVE=true 时 Adsterra 槽位不能是占位 key
 const ads = read(path.join(ROOT, 'lib', 'ads.ts'))
 if (ads) {
   const live = /export const ADS_LIVE\s*=\s*true/.test(ads)
-  // 只看 Adsterra 位：ADSENSE_CLIENT/GA4_ID 留占位是合法状态（没接 AdSense/GA4 就不渲染）
   const ph = [...ads.matchAll(/export const (ADSTERRA_\w+) = '(PLACEHOLDER[^']*)'/g)].map((x) => x[1])
-  if (live && ph.length) errors.push(`ADS_LIVE=true 但 Adsterra 广告位仍是占位：${ph.join(', ')}（线上不会有广告）`)
-  else if (live) oks.push('ADS_LIVE=true 且 Adsterra 广告位已配置')
-  else if (/export const ADS_LIVE\s*=\s*false/.test(ads)) oks.push('ADS_LIVE=false（广告闸门关闭，正常）')
+  if (live && ph.length) errors.push(`ADS_LIVE=true 但 Adsterra 槽位还是占位：${ph.join(', ')}`)
+  else if (live) oks.push('ADS_LIVE=true 且 Adsterra 槽位已配置')
+  else if (/export const ADS_LIVE\s*=\s*false/.test(ads)) {
+    const configured = [...ads.matchAll(/export const (ADSTERRA_\w+) = '(?!PLACEHOLDER)[^']+'/g)].map((x) => x[1])
+    oks.push(`ADS_LIVE=false（广告闸门关闭，已埋 ${configured.length} 个槽位）`)
+  }
 }
 
-// ── 输出 ─────────────────────────────────────────────────────────
-for (const o of oks) console.log(`✅ ${o}`)
+for (const o of oks) console.log(`✓ ${o}`)
 for (const w of warns) console.log(`⚠️  ${w}`)
 if (errors.length) {
-  console.error(`\n❌ 部署配置自检未通过（${errors.length} 项）——现在直传不会成功或会传错项目：\n`)
-  for (const e of errors) console.error(`   • ${e}`)
-  console.error('\n修完再 build + 直传；排查手册见 gamewiki-launch/LAUNCH-GATE.md 与 cf-deploy/LOCAL-DEPLOY.md\n')
+  console.error(`\n✗ 上线前自检未通过（${errors.length} 项），不允许 push 上线：\n`)
+  for (const e of errors) console.error(`   ✗ ${e}`)
+  console.error('\n修复后再 push，排查顺序见 gamewiki-launch/LAUNCH-GATE.md\n')
   process.exit(1)
 }
-console.log('\n✅ 部署配置自检通过')
+console.log('\n✓ 上线前自检通过')

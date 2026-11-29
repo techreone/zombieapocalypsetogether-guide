@@ -46,8 +46,6 @@ The store page describes online co-op for 1–4 players with built-in voice and 
 
 The last item matters more than it sounds. A guest who expects a relaxed build session and joins a Blood Moon night will not have a good time. Confirm the day number before you invite. New groups should also agree on a [first-day plan](/guides/first-day-survival-guide) before the world loads, so nobody is learning the controls at dusk.
 
-> [!guide] co-op-roles-guide
-
 ## Common errors and fixes
 
 | Symptom | Likely cause | Fix |
@@ -72,6 +70,8 @@ Do not disable a Windows security feature just to launch a game. Try the normal 
 The store page does not document a room-code system. What it does document is a lobby and online co-op, and the patch notes talk about joining a friend's world. In practice, invites go through the platform's friend and lobby flow rather than a typed code.
 
 If you are trying to join and there is no obvious code field, do not invent one. Ask the host to send a platform invite, confirm the host is actually in the world (not the main menu), and confirm the lobby is not full.
+
+> [!guide] co-op-roles-guide
 
 ## Progress and saves
 

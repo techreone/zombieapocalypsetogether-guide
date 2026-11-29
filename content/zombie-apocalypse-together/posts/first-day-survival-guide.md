@@ -17,7 +17,7 @@ related: ["base-building-priority-guide", "zombie-types-guide", "loot-routes-gui
 > Official source: [Steam store page](https://store.steampowered.com/app/5239830/) and the [official patch notes](https://store.steampowered.com/news/app/5239830).
 
 
-You wake up with no gun, no shelter and no plan, and the game gives you one long day to fix that. The first Blood Moon is six nights away, so day one is not about winning fights. It is about turning a empty pair of hands into a stone axe, a safe corner and enough supplies that tomorrow starts ahead instead of behind. If you already know where you want to settle, read the [base building priority guide](/guides/base-building-priority-guide) first and come back for the opening route.
+You wake up with no gun, no shelter and no plan, and the game gives you one long day to fix that. The first Blood Moon is six nights away, so day one is not about winning fights. It is about turning an empty pair of hands into a stone axe, a safe corner and enough supplies that tomorrow starts ahead instead of behind. If you already know where you want to settle, read the [base building priority guide](/guides/base-building-priority-guide) first and come back for the opening route.
 
 > [!tip] Daylight is the quiet window
 > Zombies shamble during the day and run at night. Since v0.1.3 no horde roams before day 3, so your first-day enemies are sleepers inside buildings and small groups on the road, not a hundred zombies crossing a field.
@@ -49,8 +49,6 @@ Two habits from the first hour pay off all week:
 - Read every magazine you find. Recipes are learned from magazines, and a recipe you skip is a tool you cannot build later.
 - Keep one stack of building material on you. A door that can be barred in a hurry is worth more than a second stack of loot you cannot carry.
 
-> [!guide] base-building-priority-guide
-
 ## Your first loot run: houses before shops
 
 Cities, towns and villages are looted house by house. The game does not publish a loot table, so treat every container as unknown and search in an order that limits exposure. Small houses first: fewer rooms, fewer sleepers, and a second exit usually within reach. Shops second: darker, more open, and the store page specifically warns that waking a sleeper in a dark shop means it will not be alone.
@@ -81,6 +79,8 @@ Place the claim early. Since v0.1.3, zombies do not spawn inside your land claim
 - [ ] Town within a short walk, not on the main road
 - [ ] Space outside the wall for spikes and a repair pile
 - [ ] No plan to live inside the trader safe zone
+
+> [!guide] base-building-priority-guide
 
 ## The three things before dark
 

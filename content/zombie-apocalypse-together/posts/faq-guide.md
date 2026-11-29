@@ -80,8 +80,6 @@ Yes. Simplified Chinese and Traditional Chinese are both listed among the suppor
 
 The store page does not document crossplay, and the game is listed for Windows only. Do not assume crossplay with a console version.
 
-> [!guide] first-day-survival-guide
-
 ## Price and release
 
 ### How much does it cost?
@@ -95,6 +93,8 @@ November 26, 2026, in Early Access. This guide was last updated on November 30, 
 ### Is Early Access worth it?
 
 That is a value judgment, not a fact. What can be stated: the game is content-complete enough to have a store page, a launch discount, and three patches in its first three days. It is still Early Access, so systems and balance can change.
+
+> [!guide] first-day-survival-guide
 
 ## Solo and co-op
 

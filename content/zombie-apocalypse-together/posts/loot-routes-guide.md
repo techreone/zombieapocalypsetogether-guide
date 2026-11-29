@@ -37,8 +37,6 @@ Every successful run has the same four phases. Skip one and the run turns into a
 
 The outbound phase is where most players waste time. Walking in a straight line for ten minutes to reach one big city is worse than clearing a cluster of small houses near the base. Density beats distance.
 
-> [!guide] first-day-survival-guide
-
 ## Which buildings to enter
 
 The store page describes looting cities, towns and villages house by house, plus caves, mines, bunkers, sewers and metro tunnels. Those are very different entry costs. Rank them by what they give you per minute inside.
@@ -101,6 +99,8 @@ Fortified traders buy, sell and offer jobs. They are also a true safe zone: zomb
 - Do not plan to sleep there. Closing time is closing time.
 
 A trader run is also the safest way to move a large amount of loot: sell the heavy stuff, buy the light stuff, and carry the difference home.
+
+> [!guide] first-day-survival-guide
 
 ## Using a vehicle
 

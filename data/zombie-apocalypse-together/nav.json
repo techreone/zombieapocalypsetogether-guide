@@ -3,20 +3,28 @@
     "label": "Getting Started",
     "slugs": [
       "first-day-survival-guide",
-      "zombie-types-guide"
+      "first-week-roadmap",
+      "zombie-types-guide",
+      "solo-guide"
     ]
   },
   {
     "label": "Base Building",
     "slugs": [
       "base-building-priority-guide",
-      "blood-moon-defense-guide"
+      "base-location-guide",
+      "crafting-stations-guide",
+      "traps-defense-guide"
     ]
   },
   {
     "label": "Combat & Waves",
     "slugs": [
-      "weapons-ammo-economy-guide"
+      "weapons-ammo-economy-guide",
+      "weapon-mods-guide",
+      "blood-moon-defense-guide",
+      "herd-survival-guide",
+      "stealth-guide"
     ]
   },
   {
@@ -31,6 +39,8 @@
     "slugs": [
       "loot-routes-guide",
       "status-effects-guide",
+      "trader-guide",
+      "vehicle-guide",
       "faq-guide"
     ]
   }

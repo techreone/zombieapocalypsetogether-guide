@@ -65,8 +65,6 @@ Food is easy to ignore until the meter is empty. The hunter keeps the group fed,
 
 The hunter should not disappear into the woods for the whole day. A short loop near the base produces enough food and keeps the player in chat range. Bears and wolves are a real threat; hunting them is a group activity, not a solo errand.
 
-> [!guide] co-op-errors-guide
-
 ## Four players: the default split
 
 | Player | Morning | Afternoon | Night |
@@ -83,6 +81,8 @@ Rotate the scavenger every day or two. The job is the most dangerous and the mos
 With three, the hunter and overwatch become one job. That player hunts close to base, then climbs to watch before dusk. The builder keeps the shell, the scavenger keeps the income, and the third player floats between food and security.
 
 The risk is that the floater becomes a second scavenger and the base loses its watch. Write the night position down, even if it is just a message in chat. Ambiguity at dusk is how groups end up with three people on the same wall and nobody watching the back.
+
+> [!guide] co-op-errors-guide
 
 ## Two players: one home, one road
 

@@ -45,8 +45,6 @@ The practical rule is to separate the tool from the weapon. Use the axe on wood 
 - Use doors and corridors to avoid swings entirely.
 - Finish downed zombies with a deliberate hit, not a panic combo.
 
-> [!guide] zombie-types-guide
-
 ## Guns: three jobs, not a tier list
 
 The store page groups firearms into pistols, shotguns and rifles. Without published stats, the useful way to rank them is by the job they do.
@@ -83,6 +81,8 @@ The ammo press changes the economy in the second week. Before it, every round is
 - [ ] Ammo press built
 - [ ] Magazines for the ammunition you actually use
 - [ ] Inputs stored next to the press, not scattered across chests
+
+> [!guide] zombie-types-guide
 
 ## Mods, fire and explosives
 

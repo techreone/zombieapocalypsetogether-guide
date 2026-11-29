@@ -46,8 +46,6 @@ Search for a table of "hunger drains X per minute" and you will find numbers tha
 
 The one timing rule the game states directly is the broken leg: treat it before running. That is not a suggestion. Running on an untreated leg is how a bad fight becomes a death.
 
-> [!guide] first-day-survival-guide
-
 ## Bleeding
 
 Bleeding is the most urgent common condition. The store page uses blood as a tracking mechanic for zombies: a bleeding target leaves a trail they can follow. That cuts both ways. If you are bleeding, you are not just losing health; you are drawing a line on the map for everything behind you.
@@ -83,6 +81,8 @@ Cold is a slow enemy with a fast ending. The game includes a frozen northern bio
 - In the frozen north, treat warmth as a consumable like water.
 
 A campfire is not decoration. It is the treatment for the most common non-combat death in survival games. Keep one inside the wall, under a roof, with fuel stored beside it.
+
+> [!guide] first-day-survival-guide
 
 ## Hunger and thirst
 

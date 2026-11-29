@@ -43,8 +43,6 @@ Place the claim before you build anything you care about. A wall outside the cla
 
 That is the whole first-three-days list. Everything else, including the generator, the lights and the second floor, is a reward for finishing these four.
 
-> [!guide] blood-moon-defense-guide
-
 ## Material ladder: when wood stops being enough
 
 The store page gives the upgrade path directly: wood, then stone, then concrete, then steel. It does not publish costs, build times or durability numbers, so ignore any guide that quotes them. What matters is the order of upgrading, and the answer is outside in.
@@ -63,6 +61,8 @@ Placement matters more than quantity. Put spikes on the ground the zombies must 
 - [ ] No spike block blocking your own exit
 - [ ] Repair materials stored within reach of the wall
 - [ ] A second, shorter spike line behind the first
+
+> [!guide] blood-moon-defense-guide
 
 ## What not to build in the first three days
 

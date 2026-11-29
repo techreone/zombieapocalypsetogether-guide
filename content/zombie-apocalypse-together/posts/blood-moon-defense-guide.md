@@ -42,8 +42,6 @@ That means your own defense log is more useful than a borrowed number. After eac
 
 Next week, fix the answer to those three questions. That is the real difficulty curve, and it scales with your base rather than with a number someone invented.
 
-> [!guide] base-building-priority-guide
-
 ## The five layers
 
 Build defense in depth. Each layer has a job, and no layer is asked to do all of them.
@@ -69,6 +67,8 @@ A compact base with clear layers beats a sprawling compound every time. Start wi
 5. **Fallback room.** Storage, medical supplies and a door that closes. If the wall fails, this is where the group reforms.
 
 Do not put crafting stations in the yard. Do not store the repair pile in the fallback room if the wall is on the other side of the base. Place small caches at the corners so a repair does not require a full crossing.
+
+> [!guide] base-building-priority-guide
 
 ## The underground trap
 

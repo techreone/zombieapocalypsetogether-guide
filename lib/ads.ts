@@ -13,22 +13,22 @@ export const ADSENSE_CLIENT = 'PLACEHOLDER_ADSENSE_CLIENT'
 export const GA4_ID = 'PLACEHOLDER_GA4_ID'
 
 /** Adsterra Social Bar 完整脚本 URL */
-export const ADSTERRA_SOCIALBAR_SRC = 'PLACEHOLDER_ADSTERRA_SOCIALBAR_SRC'
+export const ADSTERRA_SOCIALBAR_SRC = 'https://bauval.org/14/a5ad3af8afd072d8535a0e594a9a12c4'
 
 /** 正文穿插 Banner 300x250 的 Adsterra key（atOptions key） */
-export const ADSTERRA_INARTICLE_KEY = 'PLACEHOLDER_ADSTERRA_INARTICLE_KEY'
+export const ADSTERRA_INARTICLE_KEY = '50e3f22e8989e536a9c9f9ec47effb31'
 
 /** Native Banner invoke.js 完整 URL（形如 https://<host>/<hex>/invoke.js） */
-export const ADSTERRA_NATIVE_SRC = 'PLACEHOLDER_ADSTERRA_NATIVE_SRC'
+export const ADSTERRA_NATIVE_SRC = 'https://bauval.org/21/2eaa11e091375feb0cab99984d6e2212'
 
 /** 移动端底部吸顶 320x50 的 Adsterra key */
-export const ADSTERRA_STICKY_KEY = 'PLACEHOLDER_ADSTERRA_STICKY_KEY'
+export const ADSTERRA_STICKY_KEY = 'a9aa15a1d214624c32931650f50d4f75'
 
 /** 文章标题下方 728x90 leaderboard 的 Adsterra key（Mistfall 8/18 实测位） */
-export const ADSTERRA_HEADER_728_KEY = 'PLACEHOLDER_ADSTERRA_HEADER_728_KEY'
+export const ADSTERRA_HEADER_728_KEY = '2f0d6cf7fa7e5315653d612f333ca9c6'
 
 /** 侧栏 TOC 160x600 摩天楼的 Adsterra key（Mistfall 8/18 实测位） */
-export const ADSTERRA_SIDEBAR_160_KEY = 'PLACEHOLDER_ADSTERRA_SIDEBAR_160_KEY'
+export const ADSTERRA_SIDEBAR_160_KEY = '348eeff559788a051599d172a09c626e'
 
 /** 广告总闸：新站必须 false（埋好不展示）。GSC/Bing 累计点击 ≥50 后由 _fleet/ads_open.py 翻 true；建站会话不得擅自打开。 */
 export const ADS_LIVE = false
@@ -60,6 +60,6 @@ export const ADS = {
 
 /** 从 Native invoke.js URL 派生容器 ID（Adsterra 按 container-<hex> 定位；URL 形如 …/<hex>/invoke.js） */
 export function nativeContainerId(): string {
-  const m = ADSTERRA_NATIVE_SRC.match(/\/([0-9a-f]{32})\/invoke\.js/i)
+  const m = ADSTERRA_NATIVE_SRC.match(/\/([0-9a-f]{32})(?:\/invoke\.js)?$/i)
   return `container-${m ? m[1] : 'unconfigured'}`
 }

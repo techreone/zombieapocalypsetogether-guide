@@ -65,11 +65,26 @@ if (/PLACEHOLDER/i.test(fs.readFileSync(path.join(ROOT, 'scripts', 'indexnow-key
   configWarn.push('scripts/indexnow-key.txt → PLACEHOLDER key（建站时生成）')
 }
 
-// 广告位检查：lib/ads.ts 未填 = 软提示（对应广告位自动不渲染，不阻塞）
+// 广告位检查（2026-12-01 升级为硬门禁）：
+//   gamewiki 上线链固定跑 `npm run ads:setup`（AD-POLICY.md §4）。母模板出厂态（site-config 仍是
+//   PLACEHOLDER）保持软提示，保证模板可构建；一旦站点已个性化且有 out/（= 具备上线意图），
+//   lib/ads.ts 里 Adsterra key 仍有 PLACEHOLDER 就 exit 1，不再只是警告。
+//   明确不接广告的站：ALLOW_ADS_PLACEHOLDER=1 显式放行（并在台账标 ads_policy=skip）。
 const adsSrc = fs.readFileSync(path.join(ROOT, 'lib', 'ads.ts'), 'utf8')
-const adsUnfilled = [...adsSrc.matchAll(/export const (\w+) = '(PLACEHOLDER[^']*)'/g)]
-if (adsUnfilled.length) {
-  configWarn.push(`lib/ads.ts → ${adsUnfilled.length} 个广告位未配置（${adsUnfilled.map((m) => m[1]).join(', ')}；未配置的广告位自动不渲染）`)
+const isPristineTemplate = /['"`]PLACEHOLDER/i.test(cfg)
+const allowAdsPlaceholder = process.env.ALLOW_ADS_PLACEHOLDER === '1'
+const adsterraUnfilled = [...adsSrc.matchAll(/export const (ADSTERRA_\w+) = ['"`](PLACEHOLDER[^'"`]*)['"`]/g)]
+const otherAdsUnfilled = [...adsSrc.matchAll(/export const (\w+) = ['"`](PLACEHOLDER[^'"`]*)['"`]/g)]
+  .filter(([, k]) => !k.startsWith('ADSTERRA_'))
+if (adsterraUnfilled.length && !allowAdsPlaceholder && hasBuild && !isPristineTemplate) {
+  console.error(`\n❌ 广告未接入（硬门禁）：lib/ads.ts 有 ${adsterraUnfilled.length} 个 Adsterra key 仍是占位符，禁止上线：\n` +
+    adsterraUnfilled.map((m) => `  - ${m[1]}`).join('\n') +
+    `\n\n  修复：npm run ads:setup（建 Adsterra 站点 + 9 个库存位 + 写入 key，ADS_LIVE 保持 false）` +
+    `\n  确属不接广告的站：ALLOW_ADS_PLACEHOLDER=1 node scripts/check-placeholders.mjs，并在 fleet 台账标 ads_policy=skip\n`)
+  process.exit(1)
+}
+if (otherAdsUnfilled.length) {
+  configWarn.push(`lib/ads.ts → ${otherAdsUnfilled.length} 个非 Adsterra 广告位未配置（${otherAdsUnfilled.map((m) => m[1]).join(', ')}；未配置的广告位自动不渲染）`)
 }
 
 if (hasBuild) {

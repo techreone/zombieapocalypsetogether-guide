@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import localFont from 'next/font/local'
 import '../styles/globals.css'
 import Link from 'next/link'
 import AdsterraBanner from '../components/AdsterraBanner'
@@ -23,26 +22,7 @@ const GUIDE_NAV = getGuideNav()
 // 计算器导航：data/_site/tools.json 有已发布工具才在顶栏显示（无工具不出口子）
 const HAS_CALCULATORS = getPublishedTools().length > 0
 
-const sourceSans3 = localFont({
-  src: [
-    { path: '../public/fonts/SourceSans3-400.woff2', weight: '400', style: 'normal' },
-    { path: '../public/fonts/SourceSans3-600.woff2', weight: '600', style: 'normal' },
-    { path: '../public/fonts/SourceSans3-700.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-sans',
-  display: 'swap',
-})
 
-const oswald = localFont({
-  src: [
-    { path: '../public/fonts/Oswald-400.woff2', weight: '400', style: 'normal' },
-    { path: '../public/fonts/Oswald-500.woff2', weight: '500', style: 'normal' },
-    { path: '../public/fonts/Oswald-600.woff2', weight: '600', style: 'normal' },
-    { path: '../public/fonts/Oswald-700.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-oswald',
-  display: 'swap',
-})
 
 const gscVerification: string = GSC_VERIFICATION
 
@@ -81,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`dark ${sourceSans3.variable} ${oswald.variable}`}>
+    <html lang="en" className="dark">
       <head>
         {/* Google Analytics 4（衡量 ID 在 lib/ads.ts 配置；未配置则不加载） */}
         {ADS.ga4 && (

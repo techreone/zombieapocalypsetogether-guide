@@ -2,25 +2,25 @@
 title: "Zombie Apocalypse Together Multiplayer Errors Guide"
 mainKeyword: "Zombie Apocalypse Together multiplayer errors"
 description: "Fix Zombie Apocalypse Together co-op problems: version mismatch, host world settings, lobby locks, 0x11C7 and lost progress after a reconnect."
-lastUpdated: "2026-11-30"
+lastUpdated: "2026-12-05"
 date: "2026-11-30"
 img: "/images/guides/co-op-errors-guide.webp"
 imgAlt: "Two survivors walking through a dark metro tunnel in Zombie Apocalypse Together"
 humanized: true
-humanizedAt: "2026-11-30"
+humanizedAt: "2026-12-05"
 related: ["co-op-roles-guide", "first-day-survival-guide", "faq-guide"]
 ---
 
 # Zombie Apocalypse Together Multiplayer Errors Guide
 
-**Updated 2026-11-30.** Verified against the Steam store page and official patch notes v0.1.1 through v0.1.3.
+**Updated 2026-12-05.** Verified against the Steam store page and official patch notes v0.1.1 through v0.1.6. The [v0.1.6 patch notes](/guides/zombie-apocalypse-together-v0-1-6-update-2026-12-05) cover the Steam Cloud saves and world settings added in the newest build.
 > Official source: [Steam store page](https://store.steampowered.com/app/5239830/) and the [official patch notes](https://store.steampowered.com/news/app/5239830).
 
 
 Zombie Apocalypse Together is a host-based online co-op game: one player's world is the world everyone joins. That single fact explains most of the errors players report. When a friend cannot join, when the lobby locks, or when progress seems to vanish after a reconnect, the problem usually sits between a version mismatch and a host who is still holding the old save. This guide lists the documented fixes first and the workarounds second, and it marks the one Windows error you should not blindly "fix". For role setup once everyone is in, read the [co-op roles guide](/guides/co-op-roles-guide).
 
 > [!warning] Everyone must be on the same build
-> Patch v0.1.3 states that all players need v0.1.3 to play together. If one person is on an older build, the join can fail before any world settings are exchanged. Update every client before you troubleshoot anything else.
+> Patch v0.1.6 states that all players need v0.1.6 to play together, and that saves and worlds carry over. If one person is on an older build, the join can fail before any world settings are exchanged. Update every client before you troubleshoot anything else.
 
 ## How the co-op model works
 
@@ -50,8 +50,8 @@ The last item matters more than it sounds. A guest who expects a relaxed build s
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Friend cannot join at all | Different game version | Update both clients; restart Steam after updating |
-| "Host didn't send world settings" | Lobby handshake bug fixed in v0.1.3 | Update to v0.1.3 or newer, then re-invite |
+| Friend cannot join at all | Different game version | Update both clients to v0.1.6; restart Steam after updating |
+| "Host didn't send world settings" | Lobby handshake bug fixed in v0.1.3 | Update to v0.1.6, then re-invite |
 | Menu unclickable after leaving a lobby | Lobby exit bug fixed in v0.1.3 | Update; if it persists, restart the game |
 | Death bag missing after reconnect | Fixed in v0.1.2 | Update; report a new case with the in-game reporter |
 | Spawning next to or inside a zombie | Spawn fixes in v0.1.1 and v0.1.3 | Update; avoid rejoining during an active horde |
@@ -116,7 +116,7 @@ The store page describes online co-op, not a dedicated-server option. The host's
 
 ### Can I join a friend's world with a different version?
 
-No. Patch v0.1.3 requires all players to be on v0.1.3. Keep every client updated before a session.
+No. Patch v0.1.6 requires all players to be on v0.1.6. Keep every client updated before a session.
 
 ### Does my character progress carry between worlds?
 
